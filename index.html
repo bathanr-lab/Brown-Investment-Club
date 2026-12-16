@@ -28,6 +28,65 @@
     }
     .container { max-width: 1250px; margin: 0 auto; }
     
+    /* AUTH OVERLAY */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .auth-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+    }
+    .auth-card h2 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .auth-card p {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .auth-field {
+      margin-bottom: 14px;
+    }
+    .auth-field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .auth-field input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .auth-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
     .header {
       display: flex;
       justify-content: space-between;
@@ -69,7 +128,7 @@
       gap: 12px;
       padding-bottom: 8px;
     }
-    .tabs { display: flex; gap: 8px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .tab-btn {
       background: transparent;
       border: none;
@@ -157,6 +216,8 @@
     .btn:hover { background: var(--primary-hover); }
     .btn-secondary { background: #475569; }
     .btn-secondary:hover { background: #334155; }
+    .btn-accent { background: var(--accent); }
+    .btn-accent:hover { background: #0369a1; }
     .btn-danger { background: #ef4444; padding: 4px 8px; font-size: 12px; }
     .btn-danger:hover { background: #dc2626; }
 
@@ -237,6 +298,74 @@
     .total-col { font-weight: 700; background: #f8fafc; }
     .due-col { font-weight: 700; color: #dc2626; background: #f8fafc; }
 
+    /* SOU SOU MONTHLY COLLECTION GRID */
+    .ss-active-row {
+      background: #f0f9ff !important;
+    }
+    .ss-contrib-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .ss-contrib-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .ss-contrib-item:hover {
+      border-color: var(--accent);
+    }
+    .ss-contrib-item.paid {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .ss-contrib-item.recipient-self {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+    .ss-contrib-name {
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+    .ss-contrib-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #64748b;
+    }
+    .ss-contrib-item.paid .ss-contrib-badge {
+      background: #16a34a;
+      color: #ffffff;
+    }
+    .ss-contrib-item.recipient-self .ss-contrib-badge {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .ss-summary-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+
     .flex-form {
       display: flex;
       gap: 8px;
@@ -257,13 +386,35 @@
 </head>
 <body>
 
+<!-- SUPABASE LOGIN OVERLAY -->
+<div id="authOverlay" class="auth-overlay">
+  <div class="auth-card">
+    <h2>🌾 Brown Investment Club</h2>
+    <p>Sign in with your Supabase account to access the private ledger and cloud sync.</p>
+    <div id="authError" class="auth-error hidden"></div>
+    <form onsubmit="handleSignIn(event)">
+      <div class="auth-field">
+        <label for="authEmail">Email Address</label>
+        <input type="email" id="authEmail" required autocomplete="email" placeholder="you@example.com">
+      </div>
+      <div class="auth-field">
+        <label for="authPassword">Password</label>
+        <input type="password" id="authPassword" required autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <button type="submit" id="authSubmitBtn" class="btn" style="width:100%; justify-content:center; padding:10px; font-size:14.5px;">
+        Sign In to Ledger
+      </button>
+    </form>
+  </div>
+</div>
+
 <div class="container">
   <!-- HEADER -->
   <div class="header">
     <div>
       <h1>
         🌾 Brown Investment Club
-        <span id="syncStatus" class="sync-pill">Connecting to Cloud...</span>
+        <span id="syncStatus" class="sync-pill">Sign In Required</span>
       </h1>
       <p class="subtitle">Multi-Year Member Dues (June 2020 – November 2026) &amp; Sou Sou Tracker</p>
     </div>
@@ -273,6 +424,7 @@
       <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📂 Restore</button>
       <input type="file" id="importFile" class="hidden" accept=".json" onchange="importBackupJSON(event)">
       <button class="btn btn-secondary" style="background:#b91c1c;" onclick="resetToNov2026Baseline()">🔄 Reset to Baseline</button>
+      <button id="signOutBtn" class="btn btn-secondary hidden" style="background:#0f172a;" onclick="handleSignOut()">🔒 Sign Out</button>
     </div>
   </div>
 
@@ -413,7 +565,7 @@
   <!-- SOU SOU TAB CONTENT -->
   <div id="souSouSection" class="hidden">
     <div class="notice">
-      🔄 <strong>Sou Sou Savings Tracker:</strong> Manage monthly hand distributions, recipient draws, and member pool status for <span id="souSouYearLabel">2026</span>.
+      🔄 <strong>Sou Sou Savings Tracker:</strong> Manage monthly hand distributions, payout order (ending with <strong>Lisa Brown-Hopkins</strong> and <strong>Tiara Simons</strong>), and track who has paid the recipient each month for <span id="souSouYearLabel">2026</span>.
     </div>
 
     <div class="stats-grid">
@@ -431,18 +583,56 @@
       </div>
     </div>
 
+    <!-- MONTHLY COLLECTION CHECKLIST CARD -->
+    <div class="card">
+      <div class="card-title">
+        <span>📥 Monthly Recipient Collection Tracker (<span id="ssCollectionMonthTitle">Dec 2026</span>)</span>
+        <div class="flex-form">
+          <label for="ssCollectionMonthSelect" style="font-size:13px; color:#475569;">Select Month:</label>
+          <select id="ssCollectionMonthSelect" onchange="handleSouSouCollectionMonthChange()"></select>
+          <label for="ssPerPersonAmount" style="font-size:13px; color:#475569;">Share ($):</label>
+          <input type="number" id="ssPerPersonAmount" style="width:80px;" min="1" step="1" onchange="updateSouSouShareAmount()">
+          <button class="btn btn-secondary" style="padding:6px 10px; font-size:12px;" onclick="markAllSouSouContributors(true)">Mark All Paid</button>
+          <button class="btn btn-secondary" style="padding:6px 10px; font-size:12px; background:#64748b;" onclick="markAllSouSouContributors(false)">Clear All</button>
+        </div>
+      </div>
+
+      <div class="ss-summary-bar">
+        <div>
+          <span style="font-size:12.5px; color:#64748b; text-transform:uppercase; font-weight:700;">Payout Recipient:</span>
+          <strong id="ssCollectionRecipient" style="font-size:16px; color:#0284c7; margin-left:6px;">Bathan</strong>
+        </div>
+        <div>
+          <span style="font-size:12.5px; color:#64748b; text-transform:uppercase; font-weight:700;">Members Paid:</span>
+          <strong id="ssCollectionProgress" style="font-size:16px; color:#15803d; margin-left:6px;">0 / 12</strong>
+        </div>
+        <div>
+          <span style="font-size:12.5px; color:#64748b; text-transform:uppercase; font-weight:700;">Collected vs Target:</span>
+          <strong id="ssCollectionDollars" style="font-size:16px; color:#0f172a; margin-left:6px;">$0 / $0</strong>
+        </div>
+      </div>
+
+      <p style="font-size:12.5px; color:#64748b; margin:10px 0 0;">
+        Click any member card below to toggle whether they have sent their payment to <strong id="ssCollectionRecipientInline">Bathan</strong> for this payout month.
+      </p>
+
+      <div id="ssContributorsGrid" class="ss-contrib-grid"></div>
+    </div>
+
+    <!-- MONTHLY SCHEDULE TABLE -->
     <div class="card">
       <div class="card-title">
         <span>Sou Sou Monthly Schedule &amp; Recipient Log</span>
-        <button class="btn btn-secondary" onclick="autoPopulateSouSouSchedule()">Auto-Assign Roster</button>
+        <button class="btn btn-secondary" onclick="autoPopulateSouSouSchedule()">Auto-Assign Sou Sou Roster</button>
       </div>
       <div class="table-container">
         <table>
           <thead>
             <tr>
-              <th style="width: 100px;">Month</th>
+              <th style="width: 90px;">Month</th>
               <th style="text-align: left; padding-left: 14px;">Assigned Hand Recipient</th>
               <th>Monthly Pool ($)</th>
+              <th>Contributions Received</th>
               <th>Payout Status</th>
               <th>Date Disbursed</th>
               <th>Actions</th>
@@ -462,22 +652,47 @@ const SUPABASE_KEY = 'sb_publishable_uyg0ytiNiVTkJCcZ3c918Q_vEK22ru1';
 const DB_TABLE = 'brown_investment_club';
 const DB_ROW_ID = 'main_ledger';
 const STORAGE_KEY = 'brown_investment_club_v3';
+const AUTH_SESSION_KEY = 'brown_investment_club_auth_v1';
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DUES_RATE = 25;
 
-// The 13 qualifying members
+// The 13 qualifying members for Investment Fund Dues
 const DEFAULT_QUALIFYING_MEMBERS = [
   "Diana", "Sheila", "Eric", "Carlisa", "Kenny", 
   "Tyveka", "Bathan", "Leila", "Sophia", "Mechelle", 
   "Lisa", "Erica", "Tiara"
 ];
 
+// Sou Sou Pool members (Mechelle removed; Lisa Brown-Hopkins after Sophia, Tiara Simons last)
+const DEFAULT_SOUSOU_MEMBERS = [
+  "Diana", "Sheila", "Eric", "Carlisa", "Kenny",
+  "Tyveka", "Bathan", "Leila", "Sophia",
+  "Lisa Brown-Hopkins", "Erica", "Tiara Simons"
+];
+
+function getSouSouRoster() {
+  if (appData && Array.isArray(appData.sousouMembers) && appData.sousouMembers.length > 0) {
+    return appData.sousouMembers;
+  }
+  return [...DEFAULT_SOUSOU_MEMBERS];
+}
+
+function normalizeSouSouDisplayName(name) {
+  if (!name) return "Unassigned";
+  if (name === "Lisa") return "Lisa Brown-Hopkins";
+  if (name === "Tiara") return "Tiara Simons";
+  return name;
+}
+
 // Baseline data with full payment history from June 2020 through November 2026
 function generateDefaultData() {
   const years = ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"];
+  const ssMembers = [...DEFAULT_SOUSOU_MEMBERS];
   const db = {
     members: [...DEFAULT_QUALIFYING_MEMBERS],
+    sousouMembers: ssMembers,
+    sousouOrderUpdated: true,
     dues: {},
     sousou: {}
   };
@@ -501,20 +716,205 @@ function generateDefaultData() {
 
     db.sousou[yr] = MONTHS.map((mo, idx) => ({
       month: mo,
-      recipient: db.members[idx % db.members.length] || "Unassigned",
-      amount: db.members.length * DUES_RATE,
+      recipient: ssMembers[idx % ssMembers.length] || "Unassigned",
+      amount: ssMembers.length * DUES_RATE,
+      perPerson: DUES_RATE,
       status: "Pending",
-      datePaid: ""
+      datePaid: "",
+      contributions: {}
     }));
   });
 
   return db;
 }
 
+// Ensure older saved payloads get the updated Sou Sou roster & contributions map cleanly
+function migrateAppData(data) {
+  let changed = false;
+  if (!data || typeof data !== 'object') return { data: generateDefaultData(), changed: true };
+
+  if (!Array.isArray(data.sousouMembers) || !data.sousouOrderUpdated) {
+    data.sousouMembers = [...DEFAULT_SOUSOU_MEMBERS];
+    data.sousouOrderUpdated = true;
+    changed = true;
+
+    if (data.sousou && typeof data.sousou === 'object') {
+      Object.keys(data.sousou).forEach(yr => {
+        const list = data.sousou[yr];
+        if (!Array.isArray(list)) return;
+        list.forEach((row, idx) => {
+          row.recipient = normalizeSouSouDisplayName(row.recipient);
+          // Replace Mechelle in the rotation after Sophia with Lisa Brown-Hopkins, ending with Tiara Simons
+          if (row.recipient === "Mechelle" || (yr === "2026" && idx >= 9)) {
+            row.recipient = DEFAULT_SOUSOU_MEMBERS[idx % DEFAULT_SOUSOU_MEMBERS.length];
+          }
+          if (!row.contributions || typeof row.contributions !== 'object') {
+            row.contributions = {};
+          }
+          delete row.contributions["Mechelle"];
+          if (row.contributions["Lisa"] !== undefined) {
+            row.contributions["Lisa Brown-Hopkins"] = row.contributions["Lisa"];
+            delete row.contributions["Lisa"];
+          }
+          if (row.contributions["Tiara"] !== undefined) {
+            row.contributions["Tiara Simons"] = row.contributions["Tiara"];
+            delete row.contributions["Tiara"];
+          }
+        });
+      });
+    }
+  }
+
+  if (data.sousou && typeof data.sousou === 'object') {
+    Object.keys(data.sousou).forEach(yr => {
+      if (!Array.isArray(data.sousou[yr])) return;
+      data.sousou[yr].forEach(row => {
+        if (!row.contributions || typeof row.contributions !== 'object') {
+          row.contributions = {};
+          changed = true;
+        }
+        if (!row.perPerson) {
+          const rosterLen = getSouSouRoster().length || 12;
+          row.perPerson = row.amount ? Math.round((Number(row.amount) / rosterLen) * 100) / 100 : DUES_RATE;
+          changed = true;
+        }
+      });
+    });
+  }
+
+  return { data, changed };
+}
+
 let appData = loadData();
 let currentYear = "2026";
 let activeTab = "dues";
+let selectedSouSouMonthIdx = 11; // Default to Dec (e.g., Dec 2026 - Bathan)
 let isApplyingRemote = false;
+let authSession = loadAuthSession();
+let syncIntervalId = null;
+
+function loadAuthSession() {
+  const raw = localStorage.getItem(AUTH_SESSION_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveAuthSession(session) {
+  authSession = session;
+  if (session) {
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
+  } else {
+    localStorage.removeItem(AUTH_SESSION_KEY);
+  }
+}
+
+function updateAuthUI() {
+  const overlay = document.getElementById('authOverlay');
+  const signOutBtn = document.getElementById('signOutBtn');
+  if (authSession && authSession.access_token) {
+    overlay.classList.add('hidden');
+    signOutBtn.classList.remove('hidden');
+  } else {
+    overlay.classList.remove('hidden');
+    signOutBtn.classList.add('hidden');
+    setSyncBadge('', 'Sign In Required');
+  }
+}
+
+async function refreshAccessToken() {
+  if (!authSession || !authSession.refresh_token) return false;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ refresh_token: authSession.refresh_token })
+    });
+    if (!res.ok) {
+      saveAuthSession(null);
+      updateAuthUI();
+      return false;
+    }
+    const refreshed = await res.json();
+    saveAuthSession({
+      access_token: refreshed.access_token,
+      refresh_token: refreshed.refresh_token,
+      user: refreshed.user || authSession.user
+    });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function handleSignIn(event) {
+  event.preventDefault();
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const errBox = document.getElementById('authError');
+  const submitBtn = document.getElementById('authSubmitBtn');
+
+  errBox.classList.add('hidden');
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Signing in...';
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) {
+      throw new Error(data.error_description || data.msg || 'Invalid email or password.');
+    }
+
+    saveAuthSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      user: data.user
+    });
+
+    document.getElementById('authPassword').value = '';
+    updateAuthUI();
+    await initSync();
+  } catch (err) {
+    errBox.textContent = err.message;
+    errBox.classList.remove('hidden');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Sign In to Ledger';
+  }
+}
+
+async function handleSignOut() {
+  if (syncIntervalId) {
+    clearInterval(syncIntervalId);
+    syncIntervalId = null;
+  }
+  if (authSession && authSession.access_token) {
+    try {
+      await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${authSession.access_token}`
+        }
+      });
+    } catch (e) {}
+  }
+  saveAuthSession(null);
+  updateAuthUI();
+}
 
 function setSyncBadge(state, text) {
   const el = document.getElementById('syncStatus');
@@ -526,7 +926,10 @@ function setSyncBadge(state, text) {
 function loadData() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
-    try { return JSON.parse(saved); } catch(e) {}
+    try {
+      const parsed = JSON.parse(saved);
+      return migrateAppData(parsed).data;
+    } catch (e) {}
   }
   return generateDefaultData();
 }
@@ -541,19 +944,25 @@ function renderActiveView() {
     renderLifetimeTable();
   } else {
     document.getElementById('souSouYearLabel').innerText = currentYear;
+    renderSouSouCollectionTracker();
     renderSouSouTable();
     updateSouSouStats();
   }
 }
 
-async function pushToCloud() {
+async function pushToCloud(retryAfterRefresh = true) {
   if (isApplyingRemote) return;
+  if (!authSession || !authSession.access_token) {
+    updateAuthUI();
+    return;
+  }
   setSyncBadge('', 'Saving to Cloud...');
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${DB_TABLE}?on_conflict=id`, {
       method: 'POST',
       headers: {
         'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${authSession.access_token}`,
         'Content-Type': 'application/json',
         'Prefer': 'resolution=merge-duplicates,return=minimal'
       },
@@ -563,6 +972,10 @@ async function pushToCloud() {
         updated_at: new Date().toISOString()
       })
     });
+    if (res.status === 401 && retryAfterRefresh) {
+      const ok = await refreshAccessToken();
+      if (ok) return pushToCloud(false);
+    }
     if (!res.ok) {
       const errText = await res.text();
       throw new Error(`HTTP ${res.status}: ${errText}`);
@@ -574,34 +987,51 @@ async function pushToCloud() {
   }
 }
 
-async function pullFromCloud(isBackground = false) {
+async function pullFromCloud(isBackground = false, retryAfterRefresh = true) {
+  if (!authSession || !authSession.access_token) {
+    updateAuthUI();
+    return;
+  }
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${DB_TABLE}?id=eq.${DB_ROW_ID}&select=payload,updated_at`, {
       method: 'GET',
       headers: {
         'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${authSession.access_token}`,
         'Accept': 'application/json'
       }
     });
+    if (res.status === 401 && retryAfterRefresh) {
+      const ok = await refreshAccessToken();
+      if (ok) return pullFromCloud(isBackground, false);
+    }
     if (!res.ok) {
       const errText = await res.text();
       throw new Error(`HTTP ${res.status}: ${errText}`);
     }
     const rows = await res.json();
     if (rows.length > 0 && rows[0].payload && rows[0].payload.members && rows[0].payload.dues) {
-      const remoteStr = JSON.stringify(rows[0].payload);
+      const migrated = migrateAppData(rows[0].payload);
+      const remoteStr = JSON.stringify(migrated.data);
       const localStr = JSON.stringify(appData);
       if (remoteStr !== localStr) {
         isApplyingRemote = true;
-        appData = rows[0].payload;
+        appData = migrated.data;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
         renderActiveView();
         isApplyingRemote = false;
+        if (migrated.changed) {
+          await pushToCloud();
+          return;
+        }
         if (isBackground) {
           setSyncBadge('synced', '☁️ Updated from Another Device');
           setTimeout(() => setSyncBadge('synced', '☁️ Synced Live'), 3000);
           return;
         }
+      } else if (migrated.changed) {
+        await pushToCloud();
+        return;
       }
       setSyncBadge('synced', '☁️ Synced Live');
     } else if (!isBackground) {
@@ -615,10 +1045,14 @@ async function pullFromCloud(isBackground = false) {
 
 async function initSync() {
   renderActiveView();
+  updateAuthUI();
+  if (!authSession || !authSession.access_token) return;
+
   setSyncBadge('', 'Connecting to Cloud...');
   await pullFromCloud(false);
 
-  setInterval(() => pullFromCloud(true), 5000);
+  if (syncIntervalId) clearInterval(syncIntervalId);
+  syncIntervalId = setInterval(() => pullFromCloud(true), 5000);
 }
 
 function saveData() {
@@ -652,6 +1086,7 @@ function handleYearChange() {
   currentYear = document.getElementById('yearSelect').value;
   document.getElementById('tableHeading').innerText = `${currentYear} Dues Ledger ($25/mo)`;
   document.getElementById('statCollectedLabel').innerText = `Total Collected (${currentYear})`;
+  selectedSouSouMonthIdx = currentYear === "2026" ? 11 : 0;
   
   if (currentYear === "2020") {
     document.getElementById('yearNotice').innerHTML = `ℹ️ <strong>2020 Notice:</strong> Tracking began in <strong>June 2020</strong>. January through May are marked N/A. June–Dec are fully paid.`;
@@ -659,12 +1094,30 @@ function handleYearChange() {
     document.getElementById('yearNotice').innerHTML = `ℹ️ <strong>Roster Notice:</strong> Filtered to the 13 qualifying members paid through November 2026 ($25/mo). Double-click any name to rename, or click monthly amounts to toggle payments.`;
   }
 
+  let needsSave = false;
   if (!appData.dues[currentYear]) {
     appData.dues[currentYear] = {};
     appData.members.forEach(m => {
       appData.dues[currentYear][m] = {};
       MONTHS.forEach(mo => appData.dues[currentYear][m][mo] = 0);
     });
+    needsSave = true;
+  }
+  if (!appData.sousou[currentYear]) {
+    const ssMembers = getSouSouRoster();
+    appData.sousou[currentYear] = MONTHS.map((mo, idx) => ({
+      month: mo,
+      recipient: ssMembers[idx % ssMembers.length] || "Unassigned",
+      amount: ssMembers.length * DUES_RATE,
+      perPerson: DUES_RATE,
+      status: "Pending",
+      datePaid: "",
+      contributions: {}
+    }));
+    needsSave = true;
+  }
+
+  if (needsSave) {
     saveData();
   } else {
     renderActiveView();
@@ -716,9 +1169,18 @@ function renameMember(oldName) {
     }
   });
 
+  if (Array.isArray(appData.sousouMembers)) {
+    const ssIdx = appData.sousouMembers.indexOf(oldName);
+    if (ssIdx !== -1) appData.sousouMembers[ssIdx] = cleanName;
+  }
+
   Object.keys(appData.sousou).forEach(yr => {
     appData.sousou[yr].forEach(row => {
       if (row.recipient === oldName) row.recipient = cleanName;
+      if (row.contributions && row.contributions[oldName] !== undefined) {
+        row.contributions[cleanName] = row.contributions[oldName];
+        delete row.contributions[oldName];
+      }
     });
   });
 
@@ -865,24 +1327,160 @@ function renderLifetimeTable() {
   document.getElementById('lifetimeGrandTotal').innerText = `$${grandTotal.toLocaleString()}`;
 }
 
-/* ================== SOU SOU LOGIC ================== */
+/* ================== SOU SOU LOGIC & MONTHLY COLLECTION TRACKER ================== */
+function getSouSouContributorsForRecipient(recipient) {
+  const roster = getSouSouRoster();
+  return roster.filter(m => m !== recipient);
+}
+
+function selectSouSouCollectionMonth(index) {
+  selectedSouSouMonthIdx = index;
+  renderSouSouCollectionTracker();
+  renderSouSouTable();
+}
+
+function handleSouSouCollectionMonthChange() {
+  const sel = document.getElementById('ssCollectionMonthSelect');
+  selectedSouSouMonthIdx = parseInt(sel.value, 10) || 0;
+  renderSouSouCollectionTracker();
+  renderSouSouTable();
+}
+
+function updateSouSouShareAmount() {
+  const list = appData.sousou[currentYear] || [];
+  const item = list[selectedSouSouMonthIdx];
+  if (!item) return;
+  const val = parseFloat(document.getElementById('ssPerPersonAmount').value) || 0;
+  item.perPerson = val;
+  saveData();
+}
+
+function toggleSouSouMemberContribution(memberName) {
+  const list = appData.sousou[currentYear] || [];
+  const item = list[selectedSouSouMonthIdx];
+  if (!item) return;
+  if (!item.contributions || typeof item.contributions !== 'object') {
+    item.contributions = {};
+  }
+  item.contributions[memberName] = !item.contributions[memberName];
+  saveData();
+}
+
+function markAllSouSouContributors(paidState) {
+  const list = appData.sousou[currentYear] || [];
+  const item = list[selectedSouSouMonthIdx];
+  if (!item) return;
+  if (!item.contributions || typeof item.contributions !== 'object') {
+    item.contributions = {};
+  }
+  const contributors = getSouSouContributorsForRecipient(item.recipient);
+  contributors.forEach(m => {
+    item.contributions[m] = paidState;
+  });
+  saveData();
+}
+
+function renderSouSouCollectionTracker() {
+  const list = appData.sousou[currentYear] || [];
+  if (selectedSouSouMonthIdx < 0 || selectedSouSouMonthIdx >= list.length) {
+    selectedSouSouMonthIdx = 0;
+  }
+
+  const sel = document.getElementById('ssCollectionMonthSelect');
+  sel.innerHTML = list.map((row, idx) =>
+    `<option value="${idx}" ${idx === selectedSouSouMonthIdx ? 'selected' : ''}>${row.month} ${currentYear} (${row.recipient})</option>`
+  ).join('');
+
+  const item = list[selectedSouSouMonthIdx];
+  if (!item) return;
+
+  if (!item.contributions || typeof item.contributions !== 'object') {
+    item.contributions = {};
+  }
+
+  const roster = getSouSouRoster();
+  const contributors = getSouSouContributorsForRecipient(item.recipient);
+  const shareAmt = Number(item.perPerson) || DUES_RATE;
+
+  document.getElementById('ssCollectionMonthTitle').innerText = `${item.month} ${currentYear}`;
+  document.getElementById('ssCollectionRecipient').innerText = item.recipient;
+  document.getElementById('ssCollectionRecipientInline').innerText = item.recipient;
+  document.getElementById('ssPerPersonAmount').value = shareAmt;
+
+  let paidCount = 0;
+  contributors.forEach(m => {
+    if (item.contributions[m]) paidCount++;
+  });
+
+  const collectedDollars = paidCount * shareAmt;
+  const targetDollars = contributors.length * shareAmt;
+
+  document.getElementById('ssCollectionProgress').innerText = `${paidCount} / ${contributors.length}`;
+  document.getElementById('ssCollectionDollars').innerText = `$${collectedDollars.toLocaleString()} / $${targetDollars.toLocaleString()}`;
+
+  const grid = document.getElementById('ssContributorsGrid');
+  grid.innerHTML = "";
+
+  roster.forEach(member => {
+    const isRecipient = member === item.recipient;
+    const isPaid = !!item.contributions[member];
+    const div = document.createElement('div');
+
+    if (isRecipient) {
+      div.className = 'ss-contrib-item recipient-self';
+      div.innerHTML = `
+        <span class="ss-contrib-name">${member}</span>
+        <span class="ss-contrib-badge">Recipient</span>
+      `;
+    } else {
+      div.className = isPaid ? 'ss-contrib-item paid' : 'ss-contrib-item';
+      div.onclick = () => toggleSouSouMemberContribution(member);
+      div.innerHTML = `
+        <span class="ss-contrib-name">${member}</span>
+        <span class="ss-contrib-badge">${isPaid ? `✓ Paid $${shareAmt}` : `Pending $${shareAmt}`}</span>
+      `;
+    }
+    grid.appendChild(div);
+  });
+}
+
 function renderSouSouTable() {
   const tbody = document.getElementById('souSouTableBody');
   tbody.innerHTML = "";
   const list = appData.sousou[currentYear] || [];
+  const ssRoster = getSouSouRoster();
 
   list.forEach((item, index) => {
+    const contributors = getSouSouContributorsForRecipient(item.recipient);
+    const contribs = item.contributions || {};
+    let paidCount = 0;
+    contributors.forEach(m => {
+      if (contribs[m]) paidCount++;
+    });
+
+    const recipientOptions = ssRoster.includes(item.recipient) || item.recipient === 'Unassigned'
+      ? ssRoster
+      : [...ssRoster, item.recipient];
+
     const tr = document.createElement('tr');
+    if (index === selectedSouSouMonthIdx) {
+      tr.className = 'ss-active-row';
+    }
     tr.innerHTML = `
-      <td style="font-weight:700;">${item.month}</td>
+      <td style="font-weight:700; cursor:pointer;" title="Click to view monthly payers" onclick="selectSouSouCollectionMonth(${index})">${item.month}</td>
       <td style="text-align:left; padding-left:14px;">
-        <select onchange="updateSouSouRow(${index}, 'recipient', this.value)" style="width:170px;">
-          ${appData.members.map(m => `<option value="${m}" ${m === item.recipient ? 'selected':''}>${m}</option>`).join('')}
+        <select onchange="updateSouSouRow(${index}, 'recipient', this.value)" style="width:195px;">
+          ${recipientOptions.map(m => `<option value="${m}" ${m === item.recipient ? 'selected':''}>${m}</option>`).join('')}
           <option value="Unassigned" ${item.recipient === 'Unassigned' ? 'selected':''}>Unassigned</option>
         </select>
       </td>
       <td>
         <input type="number" value="${item.amount}" style="width:90px;" onchange="updateSouSouRow(${index}, 'amount', parseFloat(this.value)||0)">
+      </td>
+      <td>
+        <button class="btn ${paidCount === contributors.length && contributors.length > 0 ? '' : 'btn-accent'}" style="padding:4px 10px; font-size:12px;" onclick="selectSouSouCollectionMonth(${index})">
+          ${paidCount} / ${contributors.length} Paid
+        </button>
       </td>
       <td>
         <select onchange="updateSouSouRow(${index}, 'status', this.value)" style="font-weight:600; color:${item.status === 'Paid Out' ? '#166534':'#991b1b'};">
@@ -904,6 +1502,9 @@ function renderSouSouTable() {
 function updateSouSouRow(index, field, value) {
   if (appData.sousou[currentYear] && appData.sousou[currentYear][index]) {
     appData.sousou[currentYear][index][field] = value;
+    if (field === 'recipient') {
+      selectedSouSouMonthIdx = index;
+    }
     saveData();
   }
 }
@@ -918,12 +1519,15 @@ function toggleSouSouPaid(index) {
 }
 
 function autoPopulateSouSouSchedule() {
+  const ssMembers = getSouSouRoster();
   appData.sousou[currentYear] = MONTHS.map((mo, idx) => ({
     month: mo,
-    recipient: appData.members[idx % appData.members.length] || "Unassigned",
-    amount: appData.members.length * DUES_RATE,
+    recipient: ssMembers[idx % ssMembers.length] || "Unassigned",
+    amount: ssMembers.length * DUES_RATE,
+    perPerson: DUES_RATE,
     status: "Pending",
-    datePaid: ""
+    datePaid: "",
+    contributions: {}
   }));
   saveData();
 }
@@ -994,7 +1598,7 @@ function importBackupJSON(event) {
     try {
       const imported = JSON.parse(e.target.result);
       if (imported.members && imported.dues) {
-        appData = imported;
+        appData = migrateAppData(imported).data;
         saveData();
         alert("Club data successfully restored and synced to the cloud!");
       }
