@@ -176,6 +176,7 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.03);
     }
     .stat-num { font-size: 26px; font-weight: 800; color: var(--primary); }
+    .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
     .stat-label { font-size: 12.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
 
     .card {
@@ -297,6 +298,40 @@
     }
     .total-col { font-weight: 700; background: #f8fafc; }
     .due-col { font-weight: 700; color: #dc2626; background: #f8fafc; }
+
+    /* BROKERAGE RECONCILIATION GRID */
+    .brokerage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .brokerage-field {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .brokerage-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .brokerage-field input {
+      width: 100%;
+      font-weight: 700;
+      font-size: 14.5px;
+      background: #ffffff;
+    }
+    .brokerage-readonly {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      padding: 6px 0 2px;
+    }
 
     /* SOU SOU MONTHLY COLLECTION GRID */
     .ss-active-row {
@@ -433,7 +468,7 @@
   <div class="tabs-bar">
     <div class="tabs">
       <button class="tab-btn active" id="tabDues" onclick="switchTab('dues')">🏦 Investment Fund Dues</button>
-      <button class="tab-btn" id="tabLifetime" onclick="switchTab('lifetime')">📊 Lifetime Summary (2020-2026)</button>
+      <button class="tab-btn" id="tabLifetime" onclick="switchTab('lifetime')">📊 Fund Valuation &amp; Lifetime</button>
       <button class="tab-btn" id="tabSouSou" onclick="switchTab('sousou')">🔄 Sou Sou Pool</button>
     </div>
     <div class="year-selector-wrap" id="yearSelectorContainer">
@@ -520,27 +555,123 @@
     </div>
   </div>
 
-  <!-- LIFETIME SUMMARY TAB -->
+  <!-- LIFETIME SUMMARY & BROKERAGE VALUATION TAB -->
   <div id="lifetimeSection" class="hidden">
     <div class="notice">
-      📊 <strong>Lifetime Multi-Year View:</strong> Total dues accumulated per member from <strong>June 2020 through November 2026</strong> ($1,575 target per member).
+      📊 <strong>Books vs. Market Value:</strong> Separates your exact member principal deposits (<strong>$20,475</strong> dues ledger + <strong>$4,275</strong> prior/extra deposits) from daily stock market fluctuations in the Living Trust brokerage account and linked cash account.
     </div>
+
+    <!-- HEADLINE CLUB ASSET CARDS -->
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-num" id="lifetimeGrandTotal">$20,475</div>
-        <div class="stat-label">Total Lifetime Collected</div>
+        <div class="stat-num" id="bfTotalClubAssets">$45,316.42</div>
+        <div class="stat-sub" id="bfAssetsBreakdown">$43,932.14 Invested + $1,384.28 Cash</div>
+        <div class="stat-label">Total Combined Club Assets</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num" style="color: #16a34a;">63 Months</div>
-        <div class="stat-label">Active Period (Jun 2020 - Nov 2026)</div>
+        <div class="stat-num" id="bfNetPrincipal" style="color: #0284c7;">$34,150.00</div>
+        <div class="stat-sub" id="bfPrincipalBreakdown">$11k Beg + $24,750 Contrib − $1,600 W/D</div>
+        <div class="stat-label">Net Invested Principal (Cost Basis)</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num" style="color: #0284c7;">$1,575</div>
-        <div class="stat-label">Expected Per Member (Through Nov 2026)</div>
+        <div class="stat-num" id="bfTotalEarnings" style="color: #16a34a;">+$9,782.14</div>
+        <div class="stat-sub" id="bfEarningsBreakdown">+28.64% ($4,334.35 Div + $5,447.79 Gain)</div>
+        <div class="stat-label">Total Investment Return</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="bfPerMemberShare" style="color: #7c3aed;">$3,485.88</div>
+        <div class="stat-sub" id="bfPerMemberSub">Equal 1/13 Share ($3,379.40 Invested)</div>
+        <div class="stat-label">Current Value Per Member</div>
       </div>
     </div>
+
+    <!-- LIVING TRUST & LINKED CASH STATEMENT RECONCILIATION -->
     <div class="card">
-      <div class="card-title">Multi-Year Member Contribution Breakdown</div>
+      <div class="card-title">
+        <span>📈 Living Trust Brokerage &amp; Linked Cash Snapshot</span>
+        <span id="bfLastUpdatedLabel" style="font-size:12px; font-weight:600; color:#64748b;">Last updated: Dec 16, 2026</span>
+      </div>
+
+      <div class="brokerage-grid">
+        <div class="brokerage-field">
+          <label for="bfBeginningMV">Beginning Market Value ($)</label>
+          <input type="number" step="0.01" id="bfBeginningMV" onchange="updateBrokerageField('beginningMarketValue', this.value)">
+        </div>
+        <div class="brokerage-field">
+          <label>Brokerage Contributions ($)</label>
+          <div class="brokerage-readonly" id="bfContributionsDisplay">$24,750.00</div>
+          <div style="font-size:11px; color:#64748b;" id="bfContribFormulaNote">$20,475 Dues + $4,275 Prior</div>
+        </div>
+        <div class="brokerage-field">
+          <label for="bfWithdrawals">Withdrawals ($)</label>
+          <input type="number" step="0.01" id="bfWithdrawals" onchange="updateBrokerageField('withdrawals', this.value)">
+        </div>
+        <div class="brokerage-field">
+          <label for="bfDividends">Dividends &amp; Interest ($)</label>
+          <input type="number" step="0.01" id="bfDividends" onchange="updateBrokerageField('dividendsAndInterest', this.value)">
+        </div>
+        <div class="brokerage-field">
+          <label for="bfGainLoss">Investment Gain / Loss ($)</label>
+          <input type="number" step="0.01" id="bfGainLoss" onchange="updateBrokerageField('investmentGainLoss', this.value)">
+        </div>
+        <div class="brokerage-field" style="background:#f0fdf4; border-color:#86efac;">
+          <label for="bfEndingMV" style="color:#166534;">Ending Market Value ($)</label>
+          <input type="number" step="0.01" id="bfEndingMV" onchange="updateBrokerageField('endingMarketValue', this.value)">
+        </div>
+        <div class="brokerage-field" style="background:#eff6ff; border-color:#93c5fd;">
+          <label for="bfLinkedCash" style="color:#1e40af;">Linked Cash Account ($)</label>
+          <input type="number" step="0.01" id="bfLinkedCash" onchange="updateBrokerageField('linkedCashBalance', this.value)">
+        </div>
+        <div class="brokerage-field">
+          <label for="bfExtraContribOffset">Pre-Ledger / Extra Offset ($)</label>
+          <input type="number" step="0.01" id="bfExtraContribOffset" onchange="updateBrokerageField('extraContributionsOffset', this.value)">
+        </div>
+      </div>
+
+      <!-- LOG A NEW DEPOSIT OR VALUATION SNAPSHOT -->
+      <div style="border-top:1px solid var(--border); padding-top:14px; margin-top:6px;">
+        <div style="font-weight:700; font-size:13.5px; margin-bottom:8px; color:#1e293b;">Log Brokerage Deposit or Balance Snapshot:</div>
+        <div class="flex-form">
+          <input type="date" id="bfLogDate">
+          <select id="bfLogType">
+            <option value="Deposit Transfer">Deposit Transfer (+)</option>
+            <option value="Market Snapshot">Market Snapshot</option>
+            <option value="Dividend / Interest">Dividend / Interest</option>
+            <option value="Withdrawal">Withdrawal (-)</option>
+          </select>
+          <input type="number" step="0.01" id="bfLogAmount" placeholder="Deposit/Change ($)" style="width:155px;">
+          <input type="number" step="0.01" id="bfLogNewMarket" placeholder="New Market Value ($)" style="width:170px;">
+          <input type="number" step="0.01" id="bfLogNewCash" placeholder="New Linked Cash ($)" style="width:165px;">
+          <input type="text" id="bfLogNote" placeholder="Note (e.g., Dec Zelle batch)" style="width:200px;">
+          <button class="btn" onclick="addBrokerageLogEntry()">+ Save Entry</button>
+        </div>
+      </div>
+
+      <div class="table-container" style="margin-top:14px; max-height:260px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Activity</th>
+              <th>Deposit / Change</th>
+              <th>Ending Market Value</th>
+              <th>Linked Cash</th>
+              <th>Total Club Assets</th>
+              <th style="text-align:left; padding-left:10px;">Notes</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="bfLogTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MEMBER CONTRIBUTION & EQUITY BREAKDOWN -->
+    <div class="card">
+      <div class="card-title">
+        <span>Multi-Year Member Contribution &amp; Current Share Value</span>
+        <span style="font-size:12.5px; font-weight:600; color:#64748b;">Ledger Total: <strong id="lifetimeGrandTotal">$20,475</strong> (Jun 2020 – Nov 2026)</span>
+      </div>
       <div class="table-container">
         <table>
           <thead>
@@ -553,7 +684,8 @@
               <th>2024</th>
               <th>2025</th>
               <th>2026 (Jan-Nov)</th>
-              <th class="total-col">Lifetime Total</th>
+              <th class="total-col">Ledger Paid</th>
+              <th class="total-col" style="color:#0284c7;">Est. Asset Share</th>
             </tr>
           </thead>
           <tbody id="lifetimeTableBody"></tbody>
@@ -683,6 +815,29 @@ const SOUSOU_CYCLE_SCHEDULE = [
 
 const DEFAULT_SOUSOU_MEMBERS = SOUSOU_CYCLE_SCHEDULE.map(s => s.recipient);
 
+function buildDefaultBrokerageState() {
+  return {
+    beginningMarketValue: 11000.00,
+    extraContributionsOffset: 4275.00, // $24,750.00 statement contributions - $20,475.00 dues ledger
+    withdrawals: 1600.00,
+    dividendsAndInterest: 4334.35,
+    investmentGainLoss: 5447.79,
+    endingMarketValue: 43932.14,
+    linkedCashBalance: 1384.28,
+    lastUpdated: "2026-12-16",
+    history: [
+      {
+        date: "2026-12-16",
+        type: "Market Snapshot",
+        amount: 0,
+        marketValue: 43932.14,
+        linkedCash: 1384.28,
+        note: "Living Trust performance statement baseline ($24,750 contrib, $4,334.35 div, $5,447.79 gain)"
+      }
+    ]
+  };
+}
+
 function getSouSouRoster() {
   if (appData && Array.isArray(appData.sousouMembers) && appData.sousouMembers.length > 0) {
     return appData.sousouMembers;
@@ -692,7 +847,7 @@ function getSouSouRoster() {
 
 function buildDefaultSouSouCycle() {
   const rosterLen = DEFAULT_SOUSOU_MEMBERS.length; // 11 members
-  const payersCount = rosterLen - 1; // 10 payers per month (recipient does not pay themselves)
+  const payersCount = rosterLen - 1; // 10 payers per month
   return SOUSOU_CYCLE_SCHEDULE.map(slot => ({
     key: slot.key,
     label: slot.label,
@@ -715,7 +870,8 @@ function generateDefaultData() {
     sousouMembers: [...DEFAULT_SOUSOU_MEMBERS],
     sousouCycleVersion: 3,
     dues: {},
-    sousouCycle: buildDefaultSouSouCycle()
+    sousouCycle: buildDefaultSouSouCycle(),
+    brokerage: buildDefaultBrokerageState()
   };
 
   years.forEach(yr => {
@@ -739,7 +895,7 @@ function generateDefaultData() {
   return db;
 }
 
-// Ensure older saved payloads migrate to the exact 11-member Jun 2026 - Apr 2027 cycle at $100/share
+// Ensure older saved payloads migrate cleanly to the 11-member Sou Sou cycle & brokerage state
 function migrateAppData(data) {
   let changed = false;
   if (!data || typeof data !== 'object') return { data: generateDefaultData(), changed: true };
@@ -772,7 +928,7 @@ function migrateAppData(data) {
       const prevContribs = oldContribsByMonth[slot.key] || oldContribsByMonth[legacyKey] || {};
       const cleanedContribs = {};
       DEFAULT_SOUSOU_MEMBERS.forEach(fullName => {
-        if (fullName === slot.recipient) return; // Recipient never pays themselves
+        if (fullName === slot.recipient) return;
         const firstName = fullName.split(' ')[0];
         if (prevContribs[fullName] !== undefined) cleanedContribs[fullName] = !!prevContribs[fullName];
         else if (prevContribs[firstName] !== undefined) cleanedContribs[fullName] = !!prevContribs[firstName];
@@ -790,16 +946,25 @@ function migrateAppData(data) {
     changed = true;
   }
 
+  if (!data.brokerage || typeof data.brokerage !== 'object') {
+    data.brokerage = buildDefaultBrokerageState();
+    changed = true;
+  }
+
   return { data, changed };
 }
 
 let appData = loadData();
 let currentYear = "2026";
 let activeTab = "dues";
-let selectedSouSouRoundIdx = 6; // Default to index 6: Dec 1, 2026 (Bathan Rountree)
+let selectedSouSouRoundIdx = 6; // Default to Dec 1, 2026 (Bathan Rountree)
 let isApplyingRemote = false;
 let authSession = loadAuthSession();
 let syncIntervalId = null;
+
+function formatMoney(num) {
+  return '$' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 
 function loadAuthSession() {
   const raw = localStorage.getItem(AUTH_SESSION_KEY);
@@ -1051,6 +1216,10 @@ async function pullFromCloud(isBackground = false, retryAfterRefresh = true) {
 }
 
 async function initSync() {
+  const dateInput = document.getElementById('bfLogDate');
+  if (dateInput && !dateInput.value) {
+    dateInput.value = new Date().toISOString().split('T')[0];
+  }
   renderActiveView();
   updateAuthUI();
   if (!authSession || !authSession.access_token) return;
@@ -1069,7 +1238,7 @@ function saveData() {
 }
 
 function resetToNov2026Baseline() {
-  if (confirm("Reset dues baseline (June 2020 – Nov 2026) and Sou Sou schedule (June 1, 2026 – April 1, 2027 at $100/person)?")) {
+  if (confirm("Reset dues baseline (June 2020 – Nov 2026), brokerage baseline ($43,932.14 + $1,384.28 cash), and Sou Sou schedule?")) {
     appData = generateDefaultData();
     saveData();
   }
@@ -1263,8 +1432,146 @@ function updateDuesStats() {
   document.getElementById('statPaidUp').innerText = `${paidInFull} / ${appData.members.length}`;
 }
 
-/* ================== LIFETIME MULTI-YEAR VIEW ================== */
+/* ================== BROKERAGE VALUATION & LIFETIME VIEW ================== */
+function getBrokerageState() {
+  if (!appData.brokerage || typeof appData.brokerage !== 'object') {
+    appData.brokerage = buildDefaultBrokerageState();
+  }
+  return appData.brokerage;
+}
+
+function computeAllYearsLedgerTotal() {
+  let sum = 0;
+  Object.keys(appData.dues || {}).forEach(yr => {
+    appData.members.forEach(name => {
+      if (appData.dues[yr] && appData.dues[yr][name]) {
+        MONTHS.forEach(mo => {
+          sum += (Number(appData.dues[yr][name][mo]) || 0);
+        });
+      }
+    });
+  });
+  return sum;
+}
+
+function updateBrokerageField(field, rawValue) {
+  const b = getBrokerageState();
+  b[field] = parseFloat(rawValue) || 0;
+  b.lastUpdated = new Date().toISOString().split('T')[0];
+  saveData();
+}
+
+function addBrokerageLogEntry() {
+  const b = getBrokerageState();
+  const dateVal = document.getElementById('bfLogDate').value || new Date().toISOString().split('T')[0];
+  const typeVal = document.getElementById('bfLogType').value;
+  const amtRaw = document.getElementById('bfLogAmount').value;
+  const mvRaw = document.getElementById('bfLogNewMarket').value;
+  const cashRaw = document.getElementById('bfLogNewCash').value;
+  const noteVal = document.getElementById('bfLogNote').value.trim();
+
+  const amt = parseFloat(amtRaw) || 0;
+  if (typeVal === 'Deposit Transfer' && amt !== 0) {
+    b.extraContributionsOffset = Math.round(((Number(b.extraContributionsOffset) || 0) + amt) * 100) / 100;
+  } else if (typeVal === 'Dividend / Interest' && amt !== 0) {
+    b.dividendsAndInterest = Math.round(((Number(b.dividendsAndInterest) || 0) + amt) * 100) / 100;
+  } else if (typeVal === 'Withdrawal' && amt !== 0) {
+    b.withdrawals = Math.round(((Number(b.withdrawals) || 0) + Math.abs(amt)) * 100) / 100;
+  }
+
+  if (mvRaw !== '') b.endingMarketValue = parseFloat(mvRaw) || 0;
+  if (cashRaw !== '') b.linkedCashBalance = parseFloat(cashRaw) || 0;
+  b.lastUpdated = dateVal;
+
+  if (!Array.isArray(b.history)) b.history = [];
+  b.history.unshift({
+    date: dateVal,
+    type: typeVal,
+    amount: amt,
+    marketValue: Number(b.endingMarketValue) || 0,
+    linkedCash: Number(b.linkedCashBalance) || 0,
+    note: noteVal || typeVal
+  });
+
+  document.getElementById('bfLogAmount').value = '';
+  document.getElementById('bfLogNewMarket').value = '';
+  document.getElementById('bfLogNewCash').value = '';
+  document.getElementById('bfLogNote').value = '';
+  saveData();
+}
+
+function deleteBrokerageLogEntry(index) {
+  const b = getBrokerageState();
+  if (!Array.isArray(b.history) || !b.history[index]) return;
+  if (confirm("Remove this entry from the brokerage log?")) {
+    b.history.splice(index, 1);
+    saveData();
+  }
+}
+
 function renderLifetimeTable() {
+  const b = getBrokerageState();
+  const ledgerTotalAllYears = computeAllYearsLedgerTotal();
+  const begMV = Number(b.beginningMarketValue) || 0;
+  const extraOffset = Number(b.extraContributionsOffset) || 0;
+  const brokerageContrib = ledgerTotalAllYears + extraOffset;
+  const withdrawals = Number(b.withdrawals) || 0;
+  const dividends = Number(b.dividendsAndInterest) || 0;
+  const gainLoss = Number(b.investmentGainLoss) || 0;
+  const endingMV = Number(b.endingMarketValue) || 0;
+  const linkedCash = Number(b.linkedCashBalance) || 0;
+
+  const netPrincipal = begMV + brokerageContrib - withdrawals;
+  const totalEarnings = dividends + gainLoss;
+  const totalReturnPct = netPrincipal > 0 ? (totalEarnings / netPrincipal) * 100 : 0;
+  const totalClubAssets = endingMV + linkedCash;
+
+  const memberCount = appData.members.length || 1;
+  const equalAssetShare = totalClubAssets / memberCount;
+  const equalInvestedShare = endingMV / memberCount;
+
+  // Populate summary cards
+  document.getElementById('bfTotalClubAssets').innerText = formatMoney(totalClubAssets);
+  document.getElementById('bfAssetsBreakdown').innerText = `${formatMoney(endingMV)} Invested + ${formatMoney(linkedCash)} Cash`;
+  document.getElementById('bfNetPrincipal').innerText = formatMoney(netPrincipal);
+  document.getElementById('bfPrincipalBreakdown').innerText = `${formatMoney(begMV)} Beg + ${formatMoney(brokerageContrib)} Contrib − ${formatMoney(withdrawals)} W/D`;
+  document.getElementById('bfTotalEarnings').innerText = `${totalEarnings >= 0 ? '+' : ''}${formatMoney(totalEarnings)}`;
+  document.getElementById('bfEarningsBreakdown').innerText = `${totalReturnPct >= 0 ? '+' : ''}${totalReturnPct.toFixed(2)}% (${formatMoney(dividends)} Div + ${formatMoney(gainLoss)} Gain)`;
+  document.getElementById('bfPerMemberShare').innerText = formatMoney(equalAssetShare);
+  document.getElementById('bfPerMemberSub').innerText = `Equal 1/${memberCount} Share (${formatMoney(equalInvestedShare)} Invested)`;
+  document.getElementById('bfLastUpdatedLabel').innerText = `Last updated: ${b.lastUpdated || 'Dec 16, 2026'}`;
+
+  // Populate brokerage inputs
+  document.getElementById('bfBeginningMV').value = begMV.toFixed(2);
+  document.getElementById('bfContributionsDisplay').innerText = formatMoney(brokerageContrib);
+  document.getElementById('bfContribFormulaNote').innerText = `${formatMoney(ledgerTotalAllYears)} Ledger + ${formatMoney(extraOffset)} Prior/Extra`;
+  document.getElementById('bfWithdrawals').value = withdrawals.toFixed(2);
+  document.getElementById('bfDividends').value = dividends.toFixed(2);
+  document.getElementById('bfGainLoss').value = gainLoss.toFixed(2);
+  document.getElementById('bfEndingMV').value = endingMV.toFixed(2);
+  document.getElementById('bfLinkedCash').value = linkedCash.toFixed(2);
+  document.getElementById('bfExtraContribOffset').value = extraOffset.toFixed(2);
+
+  // Render brokerage history log
+  const logBody = document.getElementById('bfLogTableBody');
+  logBody.innerHTML = "";
+  (b.history || []).forEach((entry, idx) => {
+    const tr = document.createElement('tr');
+    const combined = (Number(entry.marketValue) || 0) + (Number(entry.linkedCash) || 0);
+    tr.innerHTML = `
+      <td style="font-weight:600;">${entry.date || ''}</td>
+      <td>${entry.type || ''}</td>
+      <td style="font-weight:600;">${entry.amount ? formatMoney(entry.amount) : '-'}</td>
+      <td>${formatMoney(entry.marketValue)}</td>
+      <td>${formatMoney(entry.linkedCash)}</td>
+      <td class="total-col" style="color:var(--primary);">${formatMoney(combined)}</td>
+      <td style="text-align:left; padding-left:10px;">${entry.note || ''}</td>
+      <td><button class="btn btn-danger" onclick="deleteBrokerageLogEntry(${idx})">✕</button></td>
+    `;
+    logBody.appendChild(tr);
+  });
+
+  // Render multi-year member ledger table
   const tbody = document.getElementById('lifetimeTableBody');
   const tfoot = document.getElementById('lifetimeTableFoot');
   tbody.innerHTML = "";
@@ -1288,13 +1595,22 @@ function renderLifetimeTable() {
     });
 
     grandTotal += memberLifetime;
-    row += `<td class="total-col" style="color:var(--primary); font-weight:800;">$${memberLifetime}</td></tr>`;
+    const memberRatio = ledgerTotalAllYears > 0 ? (memberLifetime / ledgerTotalAllYears) : (1 / memberCount);
+    const memberEstAssets = totalClubAssets * memberRatio;
+
+    row += `
+      <td class="total-col" style="color:var(--primary); font-weight:800;">$${memberLifetime.toLocaleString()}</td>
+      <td class="total-col" style="color:#0284c7; font-weight:800;">${formatMoney(memberEstAssets)}</td>
+    </tr>`;
     tbody.innerHTML += row;
   });
 
   let foot = `<tr><td style="text-align:left; font-weight:800; padding-left:14px;">All Members Total</td>`;
   years.forEach(yr => foot += `<td>$${yearTotals[yr].toLocaleString()}</td>`);
-  foot += `<td class="total-col" style="color:var(--primary); font-weight:800; font-size:15px;">$${grandTotal.toLocaleString()}</td></tr>`;
+  foot += `
+    <td class="total-col" style="color:var(--primary); font-weight:800; font-size:15px;">$${grandTotal.toLocaleString()}</td>
+    <td class="total-col" style="color:#0284c7; font-weight:800; font-size:15px;">${formatMoney(totalClubAssets)}</td>
+  </tr>`;
   tfoot.innerHTML = foot;
 
   document.getElementById('lifetimeGrandTotal').innerText = `$${grandTotal.toLocaleString()}`;
@@ -1341,7 +1657,7 @@ function toggleSouSouMemberContribution(memberName) {
   const list = getSouSouCycle();
   const item = list[selectedSouSouRoundIdx];
   if (!item) return;
-  if (memberName === item.recipient) return; // Recipient does not pay themselves
+  if (memberName === item.recipient) return;
   if (!item.contributions || typeof item.contributions !== 'object') {
     item.contributions = {};
   }
@@ -1488,7 +1804,7 @@ function updateSouSouRow(index, field, value) {
     list[index][field] = value;
     if (field === 'recipient') {
       if (list[index].contributions) {
-        delete list[index].contributions[value]; // New recipient does not pay themselves
+        delete list[index].contributions[value];
       }
       const shareAmt = Number(list[index].perPerson) || SOUSOU_SHARE_RATE;
       list[index].amount = getSouSouContributorsForRecipient(value).length * shareAmt;
