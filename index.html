@@ -304,7 +304,7 @@
     }
     .ss-contrib-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 10px;
       margin-top: 14px;
     }
@@ -332,6 +332,7 @@
       background: #eff6ff;
       border-color: #bfdbfe;
       color: #1e40af;
+      cursor: default;
     }
     .ss-contrib-name {
       font-weight: 600;
@@ -565,20 +566,20 @@
   <!-- SOU SOU TAB CONTENT -->
   <div id="souSouSection" class="hidden">
     <div class="notice">
-      🔄 <strong>Sou Sou Savings Tracker:</strong> Manage monthly hand distributions, payout order (ending with <strong>Lisa Brown-Hopkins</strong> and <strong>Tiara Simons</strong>), and track who has paid the recipient each month for <span id="souSouYearLabel">2026</span>.
+      🔄 <strong>Sou Sou Cycle (June 1, 2026 – April 1, 2027):</strong> Each of the 10 other members pays <strong>$100</strong> to that month's recipient ($1,000 monthly payout; recipient does not pay themselves). Rotation runs from <strong>Diana Rountree</strong> (June 1, 2026) through <strong>Tiara Simons</strong> (April 1, 2027).
     </div>
 
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-num" id="ssPoolTotal">$0</div>
-        <div class="stat-label">Total Pool Generated</div>
+        <div class="stat-num" id="ssPoolTotal">$11,000</div>
+        <div class="stat-label">Full 11-Month Cycle Pool ($1,000/mo)</div>
       </div>
       <div class="stat-card">
         <div class="stat-num" id="ssDistributed" style="color: #0284c7;">$0</div>
         <div class="stat-label">Total Hands Paid Out</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num" id="ssPending" style="color: #dc2626;">$0</div>
+        <div class="stat-num" id="ssPending" style="color: #dc2626;">$11,000</div>
         <div class="stat-label">Pending Hand Balance</div>
       </div>
     </div>
@@ -586,9 +587,9 @@
     <!-- MONTHLY COLLECTION CHECKLIST CARD -->
     <div class="card">
       <div class="card-title">
-        <span>📥 Monthly Recipient Collection Tracker (<span id="ssCollectionMonthTitle">Dec 2026</span>)</span>
+        <span>📥 Monthly Recipient Collection Tracker (<span id="ssCollectionMonthTitle">Dec 1, 2026</span>)</span>
         <div class="flex-form">
-          <label for="ssCollectionMonthSelect" style="font-size:13px; color:#475569;">Select Month:</label>
+          <label for="ssCollectionMonthSelect" style="font-size:13px; color:#475569;">Payout Round:</label>
           <select id="ssCollectionMonthSelect" onchange="handleSouSouCollectionMonthChange()"></select>
           <label for="ssPerPersonAmount" style="font-size:13px; color:#475569;">Share ($):</label>
           <input type="number" id="ssPerPersonAmount" style="width:80px;" min="1" step="1" onchange="updateSouSouShareAmount()">
@@ -600,20 +601,20 @@
       <div class="ss-summary-bar">
         <div>
           <span style="font-size:12.5px; color:#64748b; text-transform:uppercase; font-weight:700;">Payout Recipient:</span>
-          <strong id="ssCollectionRecipient" style="font-size:16px; color:#0284c7; margin-left:6px;">Bathan</strong>
+          <strong id="ssCollectionRecipient" style="font-size:16px; color:#0284c7; margin-left:6px;">Bathan Rountree</strong>
         </div>
         <div>
-          <span style="font-size:12.5px; color:#64748b; text-transform:uppercase; font-weight:700;">Members Paid:</span>
-          <strong id="ssCollectionProgress" style="font-size:16px; color:#15803d; margin-left:6px;">0 / 12</strong>
+          <span style="font-size:12.5px; color:#64748b; text-transform:uppercase; font-weight:700;">Payers Received:</span>
+          <strong id="ssCollectionProgress" style="font-size:16px; color:#15803d; margin-left:6px;">0 / 10</strong>
         </div>
         <div>
           <span style="font-size:12.5px; color:#64748b; text-transform:uppercase; font-weight:700;">Collected vs Target:</span>
-          <strong id="ssCollectionDollars" style="font-size:16px; color:#0f172a; margin-left:6px;">$0 / $0</strong>
+          <strong id="ssCollectionDollars" style="font-size:16px; color:#0f172a; margin-left:6px;">$0 / $1,000</strong>
         </div>
       </div>
 
       <p style="font-size:12.5px; color:#64748b; margin:10px 0 0;">
-        Click any member card below to toggle whether they have sent their payment to <strong id="ssCollectionRecipientInline">Bathan</strong> for this payout month.
+        Click any of the 10 paying members below to toggle whether they have sent their <strong>$100</strong> share to <strong id="ssCollectionRecipientInline">Bathan Rountree</strong> (recipient does not pay themselves).
       </p>
 
       <div id="ssContributorsGrid" class="ss-contrib-grid"></div>
@@ -622,17 +623,17 @@
     <!-- MONTHLY SCHEDULE TABLE -->
     <div class="card">
       <div class="card-title">
-        <span>Sou Sou Monthly Schedule &amp; Recipient Log</span>
-        <button class="btn btn-secondary" onclick="autoPopulateSouSouSchedule()">Auto-Assign Sou Sou Roster</button>
+        <span>Sou Sou 11-Month Schedule (June 1, 2026 – April 1, 2027)</span>
+        <button class="btn btn-secondary" onclick="resetSouSouCycleSchedule()">Reset 11-Month Schedule</button>
       </div>
       <div class="table-container">
         <table>
           <thead>
             <tr>
-              <th style="width: 90px;">Month</th>
+              <th style="width: 130px;">Payout Date</th>
               <th style="text-align: left; padding-left: 14px;">Assigned Hand Recipient</th>
               <th>Monthly Pool ($)</th>
-              <th>Contributions Received</th>
+              <th>Payers Received</th>
               <th>Payout Status</th>
               <th>Date Disbursed</th>
               <th>Actions</th>
@@ -656,6 +657,7 @@ const AUTH_SESSION_KEY = 'brown_investment_club_auth_v1';
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DUES_RATE = 25;
+const SOUSOU_SHARE_RATE = 100;
 
 // The 13 qualifying members for Investment Fund Dues
 const DEFAULT_QUALIFYING_MEMBERS = [
@@ -664,12 +666,22 @@ const DEFAULT_QUALIFYING_MEMBERS = [
   "Lisa", "Erica", "Tiara"
 ];
 
-// Sou Sou Pool members (Mechelle removed; Lisa Brown-Hopkins after Sophia, Tiara Simons last)
-const DEFAULT_SOUSOU_MEMBERS = [
-  "Diana", "Sheila", "Eric", "Carlisa", "Kenny",
-  "Tyveka", "Bathan", "Leila", "Sophia",
-  "Lisa Brown-Hopkins", "Erica", "Tiara Simons"
+// Exact 11-member Sou Sou rotation (June 1, 2026 – April 1, 2027)
+const SOUSOU_CYCLE_SCHEDULE = [
+  { key: "2026-06", label: "Jun 1, 2026", year: "2026", month: "Jun", recipient: "Diana Rountree" },
+  { key: "2026-07", label: "Jul 1, 2026", year: "2026", month: "Jul", recipient: "Sheila Hopkins" },
+  { key: "2026-08", label: "Aug 1, 2026", year: "2026", month: "Aug", recipient: "Eric Brown" },
+  { key: "2026-09", label: "Sep 1, 2026", year: "2026", month: "Sep", recipient: "Carlisa Simons" },
+  { key: "2026-10", label: "Oct 1, 2026", year: "2026", month: "Oct", recipient: "Kenneth Brown" },
+  { key: "2026-11", label: "Nov 1, 2026", year: "2026", month: "Nov", recipient: "Tyveka Armstrong" },
+  { key: "2026-12", label: "Dec 1, 2026", year: "2026", month: "Dec", recipient: "Bathan Rountree" },
+  { key: "2027-01", label: "Jan 1, 2027", year: "2027", month: "Jan", recipient: "Leila Scriver" },
+  { key: "2027-02", label: "Feb 1, 2027", year: "2027", month: "Feb", recipient: "Sophia Laster" },
+  { key: "2027-03", label: "Mar 1, 2027", year: "2027", month: "Mar", recipient: "Lisa Brown-Hopkins" },
+  { key: "2027-04", label: "Apr 1, 2027", year: "2027", month: "Apr", recipient: "Tiara Simons" }
 ];
+
+const DEFAULT_SOUSOU_MEMBERS = SOUSOU_CYCLE_SCHEDULE.map(s => s.recipient);
 
 function getSouSouRoster() {
   if (appData && Array.isArray(appData.sousouMembers) && appData.sousouMembers.length > 0) {
@@ -678,23 +690,32 @@ function getSouSouRoster() {
   return [...DEFAULT_SOUSOU_MEMBERS];
 }
 
-function normalizeSouSouDisplayName(name) {
-  if (!name) return "Unassigned";
-  if (name === "Lisa") return "Lisa Brown-Hopkins";
-  if (name === "Tiara") return "Tiara Simons";
-  return name;
+function buildDefaultSouSouCycle() {
+  const rosterLen = DEFAULT_SOUSOU_MEMBERS.length; // 11 members
+  const payersCount = rosterLen - 1; // 10 payers per month (recipient does not pay themselves)
+  return SOUSOU_CYCLE_SCHEDULE.map(slot => ({
+    key: slot.key,
+    label: slot.label,
+    year: slot.year,
+    month: slot.month,
+    recipient: slot.recipient,
+    amount: payersCount * SOUSOU_SHARE_RATE,
+    perPerson: SOUSOU_SHARE_RATE,
+    status: "Pending",
+    datePaid: "",
+    contributions: {}
+  }));
 }
 
 // Baseline data with full payment history from June 2020 through November 2026
 function generateDefaultData() {
   const years = ["2020", "2021", "2022", "2023", "2024", "2025", "2026", "2027"];
-  const ssMembers = [...DEFAULT_SOUSOU_MEMBERS];
   const db = {
     members: [...DEFAULT_QUALIFYING_MEMBERS],
-    sousouMembers: ssMembers,
-    sousouOrderUpdated: true,
+    sousouMembers: [...DEFAULT_SOUSOU_MEMBERS],
+    sousouCycleVersion: 3,
     dues: {},
-    sousou: {}
+    sousouCycle: buildDefaultSouSouCycle()
   };
 
   years.forEach(yr => {
@@ -713,73 +734,60 @@ function generateDefaultData() {
         }
       });
     });
-
-    db.sousou[yr] = MONTHS.map((mo, idx) => ({
-      month: mo,
-      recipient: ssMembers[idx % ssMembers.length] || "Unassigned",
-      amount: ssMembers.length * DUES_RATE,
-      perPerson: DUES_RATE,
-      status: "Pending",
-      datePaid: "",
-      contributions: {}
-    }));
   });
 
   return db;
 }
 
-// Ensure older saved payloads get the updated Sou Sou roster & contributions map cleanly
+// Ensure older saved payloads migrate to the exact 11-member Jun 2026 - Apr 2027 cycle at $100/share
 function migrateAppData(data) {
   let changed = false;
   if (!data || typeof data !== 'object') return { data: generateDefaultData(), changed: true };
 
-  if (!Array.isArray(data.sousouMembers) || !data.sousouOrderUpdated) {
-    data.sousouMembers = [...DEFAULT_SOUSOU_MEMBERS];
-    data.sousouOrderUpdated = true;
-    changed = true;
+  if (data.sousouCycleVersion !== 3 || !Array.isArray(data.sousouCycle) || data.sousouCycle.length !== 11) {
+    const oldContribsByMonth = {};
+    const oldStatusByMonth = {};
 
-    if (data.sousou && typeof data.sousou === 'object') {
-      Object.keys(data.sousou).forEach(yr => {
-        const list = data.sousou[yr];
-        if (!Array.isArray(list)) return;
-        list.forEach((row, idx) => {
-          row.recipient = normalizeSouSouDisplayName(row.recipient);
-          // Replace Mechelle in the rotation after Sophia with Lisa Brown-Hopkins, ending with Tiara Simons
-          if (row.recipient === "Mechelle" || (yr === "2026" && idx >= 9)) {
-            row.recipient = DEFAULT_SOUSOU_MEMBERS[idx % DEFAULT_SOUSOU_MEMBERS.length];
-          }
-          if (!row.contributions || typeof row.contributions !== 'object') {
-            row.contributions = {};
-          }
-          delete row.contributions["Mechelle"];
-          if (row.contributions["Lisa"] !== undefined) {
-            row.contributions["Lisa Brown-Hopkins"] = row.contributions["Lisa"];
-            delete row.contributions["Lisa"];
-          }
-          if (row.contributions["Tiara"] !== undefined) {
-            row.contributions["Tiara Simons"] = row.contributions["Tiara"];
-            delete row.contributions["Tiara"];
-          }
-        });
+    if (data.sousou && Array.isArray(data.sousou["2026"])) {
+      data.sousou["2026"].forEach(r => {
+        if (r && r.month) {
+          oldContribsByMonth[`2026-${r.month}`] = r.contributions || {};
+          oldStatusByMonth[`2026-${r.month}`] = { status: r.status, datePaid: r.datePaid };
+        }
       });
     }
-  }
-
-  if (data.sousou && typeof data.sousou === 'object') {
-    Object.keys(data.sousou).forEach(yr => {
-      if (!Array.isArray(data.sousou[yr])) return;
-      data.sousou[yr].forEach(row => {
-        if (!row.contributions || typeof row.contributions !== 'object') {
-          row.contributions = {};
-          changed = true;
-        }
-        if (!row.perPerson) {
-          const rosterLen = getSouSouRoster().length || 12;
-          row.perPerson = row.amount ? Math.round((Number(row.amount) / rosterLen) * 100) / 100 : DUES_RATE;
-          changed = true;
+    if (Array.isArray(data.sousouCycle)) {
+      data.sousouCycle.forEach(r => {
+        if (r && r.key) {
+          oldContribsByMonth[r.key] = r.contributions || {};
+          oldStatusByMonth[r.key] = { status: r.status, datePaid: r.datePaid };
         }
       });
+    }
+
+    data.sousouMembers = [...DEFAULT_SOUSOU_MEMBERS];
+    data.sousouCycle = buildDefaultSouSouCycle().map(slot => {
+      const legacyKey = `${slot.year}-${slot.month}`;
+      const prev = oldStatusByMonth[slot.key] || oldStatusByMonth[legacyKey];
+      const prevContribs = oldContribsByMonth[slot.key] || oldContribsByMonth[legacyKey] || {};
+      const cleanedContribs = {};
+      DEFAULT_SOUSOU_MEMBERS.forEach(fullName => {
+        if (fullName === slot.recipient) return; // Recipient never pays themselves
+        const firstName = fullName.split(' ')[0];
+        if (prevContribs[fullName] !== undefined) cleanedContribs[fullName] = !!prevContribs[fullName];
+        else if (prevContribs[firstName] !== undefined) cleanedContribs[fullName] = !!prevContribs[firstName];
+      });
+      if (prev) {
+        slot.status = prev.status || slot.status;
+        slot.datePaid = prev.datePaid || "";
+      }
+      slot.perPerson = SOUSOU_SHARE_RATE;
+      slot.amount = (DEFAULT_SOUSOU_MEMBERS.length - 1) * SOUSOU_SHARE_RATE;
+      slot.contributions = cleanedContribs;
+      return slot;
     });
+    data.sousouCycleVersion = 3;
+    changed = true;
   }
 
   return { data, changed };
@@ -788,7 +796,7 @@ function migrateAppData(data) {
 let appData = loadData();
 let currentYear = "2026";
 let activeTab = "dues";
-let selectedSouSouMonthIdx = 11; // Default to Dec (e.g., Dec 2026 - Bathan)
+let selectedSouSouRoundIdx = 6; // Default to index 6: Dec 1, 2026 (Bathan Rountree)
 let isApplyingRemote = false;
 let authSession = loadAuthSession();
 let syncIntervalId = null;
@@ -943,7 +951,6 @@ function renderActiveView() {
   } else if (activeTab === "lifetime") {
     renderLifetimeTable();
   } else {
-    document.getElementById('souSouYearLabel').innerText = currentYear;
     renderSouSouCollectionTracker();
     renderSouSouTable();
     updateSouSouStats();
@@ -1062,7 +1069,7 @@ function saveData() {
 }
 
 function resetToNov2026Baseline() {
-  if (confirm("Reset roster and mark all 13 members fully paid from June 2020 through November 2026?")) {
+  if (confirm("Reset dues baseline (June 2020 – Nov 2026) and Sou Sou schedule (June 1, 2026 – April 1, 2027 at $100/person)?")) {
     appData = generateDefaultData();
     saveData();
   }
@@ -1077,7 +1084,7 @@ function switchTab(tab) {
   document.getElementById('duesSection').className = tab === 'dues' ? '' : 'hidden';
   document.getElementById('lifetimeSection').className = tab === 'lifetime' ? '' : 'hidden';
   document.getElementById('souSouSection').className = tab === 'sousou' ? '' : 'hidden';
-  document.getElementById('yearSelectorContainer').style.display = tab === 'lifetime' ? 'none' : 'flex';
+  document.getElementById('yearSelectorContainer').style.display = tab === 'dues' ? 'flex' : 'none';
 
   renderActiveView();
 }
@@ -1086,7 +1093,6 @@ function handleYearChange() {
   currentYear = document.getElementById('yearSelect').value;
   document.getElementById('tableHeading').innerText = `${currentYear} Dues Ledger ($25/mo)`;
   document.getElementById('statCollectedLabel').innerText = `Total Collected (${currentYear})`;
-  selectedSouSouMonthIdx = currentYear === "2026" ? 11 : 0;
   
   if (currentYear === "2020") {
     document.getElementById('yearNotice').innerHTML = `ℹ️ <strong>2020 Notice:</strong> Tracking began in <strong>June 2020</strong>. January through May are marked N/A. June–Dec are fully paid.`;
@@ -1094,30 +1100,12 @@ function handleYearChange() {
     document.getElementById('yearNotice').innerHTML = `ℹ️ <strong>Roster Notice:</strong> Filtered to the 13 qualifying members paid through November 2026 ($25/mo). Double-click any name to rename, or click monthly amounts to toggle payments.`;
   }
 
-  let needsSave = false;
   if (!appData.dues[currentYear]) {
     appData.dues[currentYear] = {};
     appData.members.forEach(m => {
       appData.dues[currentYear][m] = {};
       MONTHS.forEach(mo => appData.dues[currentYear][m][mo] = 0);
     });
-    needsSave = true;
-  }
-  if (!appData.sousou[currentYear]) {
-    const ssMembers = getSouSouRoster();
-    appData.sousou[currentYear] = MONTHS.map((mo, idx) => ({
-      month: mo,
-      recipient: ssMembers[idx % ssMembers.length] || "Unassigned",
-      amount: ssMembers.length * DUES_RATE,
-      perPerson: DUES_RATE,
-      status: "Pending",
-      datePaid: "",
-      contributions: {}
-    }));
-    needsSave = true;
-  }
-
-  if (needsSave) {
     saveData();
   } else {
     renderActiveView();
@@ -1167,21 +1155,6 @@ function renameMember(oldName) {
       appData.dues[yr][cleanName] = appData.dues[yr][oldName];
       delete appData.dues[yr][oldName];
     }
-  });
-
-  if (Array.isArray(appData.sousouMembers)) {
-    const ssIdx = appData.sousouMembers.indexOf(oldName);
-    if (ssIdx !== -1) appData.sousouMembers[ssIdx] = cleanName;
-  }
-
-  Object.keys(appData.sousou).forEach(yr => {
-    appData.sousou[yr].forEach(row => {
-      if (row.recipient === oldName) row.recipient = cleanName;
-      if (row.contributions && row.contributions[oldName] !== undefined) {
-        row.contributions[cleanName] = row.contributions[oldName];
-        delete row.contributions[oldName];
-      }
-    });
   });
 
   saveData();
@@ -1327,38 +1300,48 @@ function renderLifetimeTable() {
   document.getElementById('lifetimeGrandTotal').innerText = `$${grandTotal.toLocaleString()}`;
 }
 
-/* ================== SOU SOU LOGIC & MONTHLY COLLECTION TRACKER ================== */
+/* ================== SOU SOU 11-MONTH CYCLE & COLLECTION TRACKER ================== */
+function getSouSouCycle() {
+  if (!Array.isArray(appData.sousouCycle) || appData.sousouCycle.length === 0) {
+    appData.sousouCycle = buildDefaultSouSouCycle();
+  }
+  return appData.sousouCycle;
+}
+
 function getSouSouContributorsForRecipient(recipient) {
   const roster = getSouSouRoster();
   return roster.filter(m => m !== recipient);
 }
 
-function selectSouSouCollectionMonth(index) {
-  selectedSouSouMonthIdx = index;
+function selectSouSouCollectionRound(index) {
+  selectedSouSouRoundIdx = index;
   renderSouSouCollectionTracker();
   renderSouSouTable();
 }
 
 function handleSouSouCollectionMonthChange() {
   const sel = document.getElementById('ssCollectionMonthSelect');
-  selectedSouSouMonthIdx = parseInt(sel.value, 10) || 0;
+  selectedSouSouRoundIdx = parseInt(sel.value, 10) || 0;
   renderSouSouCollectionTracker();
   renderSouSouTable();
 }
 
 function updateSouSouShareAmount() {
-  const list = appData.sousou[currentYear] || [];
-  const item = list[selectedSouSouMonthIdx];
+  const list = getSouSouCycle();
+  const item = list[selectedSouSouRoundIdx];
   if (!item) return;
   const val = parseFloat(document.getElementById('ssPerPersonAmount').value) || 0;
   item.perPerson = val;
+  const payersCount = getSouSouContributorsForRecipient(item.recipient).length;
+  item.amount = payersCount * val;
   saveData();
 }
 
 function toggleSouSouMemberContribution(memberName) {
-  const list = appData.sousou[currentYear] || [];
-  const item = list[selectedSouSouMonthIdx];
+  const list = getSouSouCycle();
+  const item = list[selectedSouSouRoundIdx];
   if (!item) return;
+  if (memberName === item.recipient) return; // Recipient does not pay themselves
   if (!item.contributions || typeof item.contributions !== 'object') {
     item.contributions = {};
   }
@@ -1367,8 +1350,8 @@ function toggleSouSouMemberContribution(memberName) {
 }
 
 function markAllSouSouContributors(paidState) {
-  const list = appData.sousou[currentYear] || [];
-  const item = list[selectedSouSouMonthIdx];
+  const list = getSouSouCycle();
+  const item = list[selectedSouSouRoundIdx];
   if (!item) return;
   if (!item.contributions || typeof item.contributions !== 'object') {
     item.contributions = {};
@@ -1381,17 +1364,17 @@ function markAllSouSouContributors(paidState) {
 }
 
 function renderSouSouCollectionTracker() {
-  const list = appData.sousou[currentYear] || [];
-  if (selectedSouSouMonthIdx < 0 || selectedSouSouMonthIdx >= list.length) {
-    selectedSouSouMonthIdx = 0;
+  const list = getSouSouCycle();
+  if (selectedSouSouRoundIdx < 0 || selectedSouSouRoundIdx >= list.length) {
+    selectedSouSouRoundIdx = 0;
   }
 
   const sel = document.getElementById('ssCollectionMonthSelect');
   sel.innerHTML = list.map((row, idx) =>
-    `<option value="${idx}" ${idx === selectedSouSouMonthIdx ? 'selected' : ''}>${row.month} ${currentYear} (${row.recipient})</option>`
+    `<option value="${idx}" ${idx === selectedSouSouRoundIdx ? 'selected' : ''}>${row.label} — ${row.recipient}</option>`
   ).join('');
 
-  const item = list[selectedSouSouMonthIdx];
+  const item = list[selectedSouSouRoundIdx];
   if (!item) return;
 
   if (!item.contributions || typeof item.contributions !== 'object') {
@@ -1400,9 +1383,9 @@ function renderSouSouCollectionTracker() {
 
   const roster = getSouSouRoster();
   const contributors = getSouSouContributorsForRecipient(item.recipient);
-  const shareAmt = Number(item.perPerson) || DUES_RATE;
+  const shareAmt = Number(item.perPerson) || SOUSOU_SHARE_RATE;
 
-  document.getElementById('ssCollectionMonthTitle').innerText = `${item.month} ${currentYear}`;
+  document.getElementById('ssCollectionMonthTitle').innerText = item.label;
   document.getElementById('ssCollectionRecipient').innerText = item.recipient;
   document.getElementById('ssCollectionRecipientInline').innerText = item.recipient;
   document.getElementById('ssPerPersonAmount').value = shareAmt;
@@ -1430,7 +1413,7 @@ function renderSouSouCollectionTracker() {
       div.className = 'ss-contrib-item recipient-self';
       div.innerHTML = `
         <span class="ss-contrib-name">${member}</span>
-        <span class="ss-contrib-badge">Recipient</span>
+        <span class="ss-contrib-badge">Recipient ($0)</span>
       `;
     } else {
       div.className = isPaid ? 'ss-contrib-item paid' : 'ss-contrib-item';
@@ -1447,7 +1430,7 @@ function renderSouSouCollectionTracker() {
 function renderSouSouTable() {
   const tbody = document.getElementById('souSouTableBody');
   tbody.innerHTML = "";
-  const list = appData.sousou[currentYear] || [];
+  const list = getSouSouCycle();
   const ssRoster = getSouSouRoster();
 
   list.forEach((item, index) => {
@@ -1463,13 +1446,13 @@ function renderSouSouTable() {
       : [...ssRoster, item.recipient];
 
     const tr = document.createElement('tr');
-    if (index === selectedSouSouMonthIdx) {
+    if (index === selectedSouSouRoundIdx) {
       tr.className = 'ss-active-row';
     }
     tr.innerHTML = `
-      <td style="font-weight:700; cursor:pointer;" title="Click to view monthly payers" onclick="selectSouSouCollectionMonth(${index})">${item.month}</td>
+      <td style="font-weight:700; cursor:pointer;" title="Click to view monthly payers" onclick="selectSouSouCollectionRound(${index})">${item.label}</td>
       <td style="text-align:left; padding-left:14px;">
-        <select onchange="updateSouSouRow(${index}, 'recipient', this.value)" style="width:195px;">
+        <select onchange="updateSouSouRow(${index}, 'recipient', this.value)" style="width:205px;">
           ${recipientOptions.map(m => `<option value="${m}" ${m === item.recipient ? 'selected':''}>${m}</option>`).join('')}
           <option value="Unassigned" ${item.recipient === 'Unassigned' ? 'selected':''}>Unassigned</option>
         </select>
@@ -1478,8 +1461,8 @@ function renderSouSouTable() {
         <input type="number" value="${item.amount}" style="width:90px;" onchange="updateSouSouRow(${index}, 'amount', parseFloat(this.value)||0)">
       </td>
       <td>
-        <button class="btn ${paidCount === contributors.length && contributors.length > 0 ? '' : 'btn-accent'}" style="padding:4px 10px; font-size:12px;" onclick="selectSouSouCollectionMonth(${index})">
-          ${paidCount} / ${contributors.length} Paid
+        <button class="btn ${paidCount === contributors.length && contributors.length > 0 ? '' : 'btn-accent'}" style="padding:4px 10px; font-size:12px;" onclick="selectSouSouCollectionRound(${index})">
+          ${paidCount} / ${contributors.length} Paid ($${(paidCount * (Number(item.perPerson) || SOUSOU_SHARE_RATE)).toLocaleString()})
         </button>
       </td>
       <td>
@@ -1500,17 +1483,25 @@ function renderSouSouTable() {
 }
 
 function updateSouSouRow(index, field, value) {
-  if (appData.sousou[currentYear] && appData.sousou[currentYear][index]) {
-    appData.sousou[currentYear][index][field] = value;
+  const list = getSouSouCycle();
+  if (list[index]) {
+    list[index][field] = value;
     if (field === 'recipient') {
-      selectedSouSouMonthIdx = index;
+      if (list[index].contributions) {
+        delete list[index].contributions[value]; // New recipient does not pay themselves
+      }
+      const shareAmt = Number(list[index].perPerson) || SOUSOU_SHARE_RATE;
+      list[index].amount = getSouSouContributorsForRecipient(value).length * shareAmt;
+      selectedSouSouRoundIdx = index;
     }
     saveData();
   }
 }
 
 function toggleSouSouPaid(index) {
-  const item = appData.sousou[currentYear][index];
+  const list = getSouSouCycle();
+  const item = list[index];
+  if (!item) return;
   item.status = item.status === "Paid Out" ? "Pending" : "Paid Out";
   if (item.status === "Paid Out" && !item.datePaid) {
     item.datePaid = new Date().toISOString().split('T')[0];
@@ -1518,22 +1509,18 @@ function toggleSouSouPaid(index) {
   saveData();
 }
 
-function autoPopulateSouSouSchedule() {
-  const ssMembers = getSouSouRoster();
-  appData.sousou[currentYear] = MONTHS.map((mo, idx) => ({
-    month: mo,
-    recipient: ssMembers[idx % ssMembers.length] || "Unassigned",
-    amount: ssMembers.length * DUES_RATE,
-    perPerson: DUES_RATE,
-    status: "Pending",
-    datePaid: "",
-    contributions: {}
-  }));
-  saveData();
+function resetSouSouCycleSchedule() {
+  if (confirm("Reset the 11-month Sou Sou schedule (June 1, 2026 – April 1, 2027 at $100/person) to the default payout order?")) {
+    appData.sousouMembers = [...DEFAULT_SOUSOU_MEMBERS];
+    appData.sousouCycle = buildDefaultSouSouCycle();
+    appData.sousouCycleVersion = 3;
+    selectedSouSouRoundIdx = 6;
+    saveData();
+  }
 }
 
 function updateSouSouStats() {
-  const list = appData.sousou[currentYear] || [];
+  const list = getSouSouCycle();
   let totalPool = 0;
   let distributed = 0;
 
