@@ -1,0 +1,45 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    - cron: '0 8 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Authenticate and Query Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_EMAIL: ${{ secrets.SUPABASE_EMAIL }}
+          SUPABASE_PASSWORD: ${{ secrets.SUPABASE_PASSWORD }}
+        run: |
+          set -e
+
+          AUTH_RESPONSE=$(curl -sS -X POST "${SUPABASE_URL}/auth/v1/token?grant_type=password" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "{\"email\":\"${SUPABASE_EMAIL}\",\"password\":\"${SUPABASE_PASSWORD}\"}")
+
+          ACCESS_TOKEN=$(echo "$AUTH_RESPONSE" | jq -r '.access_token // empty')
+
+          if [ -z "$ACCESS_TOKEN" ]; then
+            echo "Authentication failed:"
+            echo "$AUTH_RESPONSE"
+            exit 1
+          fi
+
+          HTTP_STATUS=$(curl -sS -o /tmp/ping_out.json -w "%{http_code}" \
+            -X GET "${SUPABASE_URL}/rest/v1/brown_investment_club?select=id,updated_at&limit=1" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${ACCESS_TOKEN}" \
+            -H "Accept: application/json")
+
+          echo "HTTP Status: ${HTTP_STATUS}"
+          cat /tmp/ping_out.json
+
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            exit 1
+          fi
